@@ -1,0 +1,52 @@
+name: VruzyTes Android APK V2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Check ZIP
+        run: |
+          test -f VruzyTes-NetMon-Android-Project.zip
+          mkdir -p extracted
+
+      - name: Extract Android project
+        run: |
+          unzip -q VruzyTes-NetMon-Android-Project.zip -d extracted
+          test -d extracted/VruzyTes-NetMon-Android
+          ls -la extracted/VruzyTes-NetMon-Android
+
+      - name: Build APK
+        run: |
+          cd extracted/VruzyTes-NetMon-Android
+          gradle assembleDebug --no-daemon
+
+      - name: Verify APK
+        run: |
+          test -f extracted/VruzyTes-NetMon-Android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VruzyTes-NetMon-V2-APK
+          path: extracted/VruzyTes-NetMon-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
